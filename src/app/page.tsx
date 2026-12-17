@@ -205,6 +205,16 @@ export default function Home() {
             franleplant
           </span>
         </div>
+        <a
+          href="https://games.franleplant.com/"
+          className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-green/50 px-3 font-mono text-sm font-bold text-green transition-colors hover:bg-green hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green md:px-5"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="hidden size-5 min-[360px]:block">
+            <path d="M7 5h10c2 0 3.2 1.6 3.6 4l1.2 7a2.5 2.5 0 0 1-4.3 2.2L14.6 15H9.4l-2.9 3.2A2.5 2.5 0 0 1 2.2 16l1.2-7C3.8 6.6 5 5 7 5Z" />
+            <path d="M6 10h4M8 8v4m7-1h.1m2.9-2h.1" />
+          </svg>
+          Games
+        </a>
       </nav>
 
       {/* === DECORATIVE BACKGROUND ELEMENTS === */}
