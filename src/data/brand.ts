@@ -5,7 +5,7 @@ export const brand = {
   role: "Software Engineer & AI Lead",
   introduction: "I’ve spent 13 years building software. Today I lead AI adoption at my company, where my team builds internal tools and trains engineers to use AI.",
   url: "https://franleplant.com",
-  email: "franleplant@gmail.com",
+  email: "hi@franleplant.com",
   bio: "Fran Guijarro (@franleplant) is a software engineer and AI lead in Buenos Aires, Argentina. He has 13 years of engineering experience and leads AI adoption, training, and internal AI product development.",
   expertise: [
     "AI adoption",

@@ -22,3 +22,8 @@ npm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Cloudflare account caches and local Worker secrets
+.cloudflare/
+.wrangler/
+.dev.vars*

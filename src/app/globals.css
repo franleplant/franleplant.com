@@ -314,6 +314,24 @@ canvas:focus-visible + figcaption .keyboard-hint { display: inline; }
 .contact a { color: var(--accent); }
 .contact a:hover { text-decoration: underline; }
 
+.contact-address {
+  display: flex;
+  align-items: center;
+  margin-block: -4px;
+  font-size: 16px;
+}
+
+.contact-address button {
+  color: var(--secondary);
+  width: 40px;
+  height: 40px;
+  padding: 11px;
+}
+
+.contact-address button:hover, .contact-address span { color: var(--accent); }
+.contact-address span, .contact [role="alert"] { font-size: 14px; }
+.contact-challenge { min-width: 0; margin-block: -9px; }
+
 .close {
   width: 44px;
   height: 44px;
