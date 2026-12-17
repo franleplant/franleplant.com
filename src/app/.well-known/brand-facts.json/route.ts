@@ -7,13 +7,13 @@ export function GET() {
     url: brand.url,
     jobTitle: brand.role,
     location: brand.location,
-    description: `${brand.tagline}. ${brand.bio}`,
+    description: brand.bio,
     expertise: brand.expertise,
     technologies: brand.technologies,
     notableProjects: brand.notableProjects,
     social: brand.social,
     email: brand.email,
-    lastUpdated: "2026-03-01",
+    lastUpdated: "2026-12-17",
   };
 
   return new Response(JSON.stringify(data, null, 2), {

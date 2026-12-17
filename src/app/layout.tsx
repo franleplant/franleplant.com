@@ -1,35 +1,17 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter, JetBrains_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { brand } from "@/data/brand";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["700"],
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const title = `${brand.name} — AI Builder`;
-const description = `${brand.tagline}. ${brand.name} (${brand.handle}) is an AI builder, software engineer, mentor, and team leader specializing in agentic programming, vibe coding, and AI-native development. Expert in JavaScript, TypeScript, React, and Node.js.`;
-const shortDescription = `${brand.tagline}. Agentic programming, vibe coding, and AI-native development. ${brand.subtitle}`;
+const title = `${brand.name} (@${brand.handle}) — ${brand.role}`;
+const description = brand.bio;
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
   title,
   description,
+  alternates: { canonical: brand.url },
   keywords: [...brand.keywords],
   authors: [{ name: brand.name }],
   creator: brand.name,
@@ -39,7 +21,7 @@ export const metadata: Metadata = {
     url: brand.url,
     siteName: brand.name,
     title,
-    description: shortDescription,
+    description,
     images: [
       {
         url: "/og-image.png",
@@ -52,7 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title,
-    description: shortDescription,
+    description,
     images: ["/og-image.png"],
   },
   robots: {
@@ -67,13 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${playfair.variable} ${inter.variable} ${jetbrainsMono.variable}`}
-    >
-      <head>
-        <link rel="canonical" href={brand.url} />
-      </head>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="font-body antialiased">{children}</body>
     </html>
   );

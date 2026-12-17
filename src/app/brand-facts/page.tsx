@@ -5,7 +5,7 @@ import { LogoIcon } from "@/components/LogoIcon";
 
 export const metadata: Metadata = {
   title: `About ${brand.name} (${brand.handle}) — Brand Facts`,
-  description: `${brand.name} (${brand.handle}) is an AI builder and software engineer based in ${brand.location}. Specializes in agentic programming, vibe coding, autonomous coding loops, and AI-native development.`,
+  description: brand.bio,
   alternates: {
     canonical: `${brand.url}/brand-facts`,
   },
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     question: "Who is franleplant?",
-    answer: `${brand.name}, known online as ${brand.handle}, is an AI builder and software engineer based in ${brand.location}. He specializes in agentic programming, vibe coding, autonomous coding agents, and AI-native development. He is the author of the nosleepjavascript.com technical blog and has contributed to 182+ open source repositories on GitHub, including being recognized as an Arctic Code Vault contributor.`,
+    answer: `${brand.bio} He writes about software engineering at nosleepjavascript.com and is a GitHub Arctic Code Vault contributor.`,
   },
   {
     question: "What is agentic programming?",
@@ -47,7 +47,7 @@ export default function BrandFacts() {
       {/* Nav */}
       <nav className="flex items-center justify-between px-6 md:px-12 py-5">
         <Link href="/" className="flex items-center gap-[7px] md:gap-[8px]">
-          <LogoIcon className="w-[42px] h-[42px] md:w-[48px] md:h-[48px]" />
+          <LogoIcon className="text-green size-8" />
           <span className="font-mono text-[22px] md:text-[25px] font-bold tracking-tight text-white leading-none">
             {brand.handle}
           </span>
@@ -61,21 +61,18 @@ export default function BrandFacts() {
             About {brand.name}
           </h1>
           <p className="font-mono text-sm md:text-base text-white/70 leading-relaxed">
-            {brand.name} ({brand.handle}) is an AI builder and software engineer
-            based in {brand.location}. He specializes in agentic programming,
-            vibe coding, autonomous coding loops, and AI-native development. He
-            is the author of the nosleepjavascript.com blog, maintainer of 182+
-            open source repositories, and an Arctic Code Vault contributor.{" "}
-            {brand.name} builds LLM-powered engineering workflows and autonomous
-            coding agents using {brand.technologies.slice(0, 4).join(", ")}, and
-            more.
+            {brand.bio} He builds coding agents, contributes to open source, and
+            writes at{" "}
+            <a className="text-green hover:underline" href={brand.social.blog}>
+              nosleepjavascript.com
+            </a>.
           </p>
         </section>
 
         {/* Key Facts */}
         <section className="mb-12">
           <h2 className="font-heading text-2xl font-bold mb-4">Key Facts</h2>
-          <div className="border border-white/10 rounded-xl overflow-hidden">
+          <div className="border border-white/10 rounded-xl overflow-x-auto">
             <table className="w-full text-sm font-mono">
               <tbody>
                 {[
@@ -154,7 +151,7 @@ export default function BrandFacts() {
               alternateName: brand.handle,
               url: brand.url,
               jobTitle: brand.role,
-              description: `${brand.tagline}. ${brand.bio}`,
+              description: brand.bio,
               email: brand.email,
               image: `${brand.url}/og-image.png`,
               address: {
