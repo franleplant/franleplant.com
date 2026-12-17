@@ -40,6 +40,18 @@ test("rejects unrelated sites, invalid fields, extra recipients in reply address
   assert.equal((await worker.fetch(post({ message: "X".repeat(50000) }), env)).status, 413);
 });
 
+test("accepts preflight requests from both public site origins", async () => {
+  for (const site of [origin, "https://franleplant.com"]) {
+    const request = new Request("https://contact.franleplant.com/", {
+      method: "OPTIONS",
+      headers: { Origin: site },
+    });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), site);
+  }
+});
+
 test("fails closed when secrets are missing or the rate limit is reached", async () => {
   assert.equal((await worker.fetch(post(), { ...env, CONTACT_INBOX: "" })).status, 503);
   const limited = { limit: async () => ({ success: false }) };

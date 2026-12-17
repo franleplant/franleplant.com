@@ -1,18 +1,10 @@
 import type { MetadataRoute } from "next";
+import { brand } from "@/data/brand";
+import { profileUrl } from "@/data/profile";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: "https://franleplant.com",
-      lastModified: new Date("2026-03-01"),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: "https://franleplant.com/brand-facts",
-      lastModified: new Date("2026-03-01"),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-  ];
+  return [brand.url, profileUrl].map((url) => ({
+    url,
+    lastModified: brand.lastUpdated,
+  }));
 }

@@ -1,0 +1,93 @@
+.profile {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  gap: 10%;
+  align-items: start;
+  padding-block: clamp(60px, 10vh, 140px);
+  color: var(--secondary);
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.6;
+  letter-spacing: -0.012em;
+}
+
+.profile-summary {
+  position: sticky;
+  top: 10vh;
+}
+
+.profile-summary .role { justify-content: flex-start; }
+
+.profile h1, .profile h2, .profile h3, .profile dt {
+  font-weight: 570;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.profile h1 {
+  font-size: clamp(58px, 6.2vw, 96px);
+  line-height: 0.99;
+  letter-spacing: -0.06em;
+  margin: 0.25em 0 0.38em -0.05em;
+}
+
+.profile nav, .profile footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.35em;
+  font: 500 0.88em/1.4 var(--font-geist-mono);
+  letter-spacing: -0.03em;
+}
+
+.profile nav a, .profile footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.profile-summary nav { margin-top: 1.5em; }
+.profile a { color: var(--accent); text-underline-offset: 0.24em; }
+.profile a:hover { text-decoration: underline; }
+.profile h3 a { color: inherit; }
+.profile h3 a span { color: var(--accent); white-space: nowrap; }
+.profile h3 a:hover, .profile :target > h3 { color: var(--accent); }
+
+.profile h2 {
+  font-size: clamp(29px, 2.4vw, 40px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  margin-bottom: 0.9em;
+}
+
+.profile h3, .profile dt {
+  font-size: 1.17em;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.28em;
+}
+
+.profile section, .profile .answer { scroll-margin-top: 2.5rem; }
+.profile section { border-bottom: 1px solid var(--line); padding-bottom: 2.6em; }
+.profile section + section { padding-top: 2.6em; }
+.profile li + li, .profile .answer + .answer, .profile dd + dt { margin-top: 1.5em; }
+.profile .work-list { margin-bottom: 1.4em; }
+.profile .answer > a { display: inline-block; margin-top: 0.5em; }
+.profile #contact nav { margin-top: 0.5em; }
+.profile footer { justify-content: space-between; margin-top: 1.5em; }
+.profile footer nav { font-size: inherit; }
+
+@media (max-width: 1000px) {
+  .profile { grid-template-columns: 1fr; gap: 3em; padding-block: 3em; max-width: 680px; margin-inline: auto; }
+  .profile-summary { position: static; }
+  .profile-summary .bio { max-width: none; margin: 0; text-wrap: pretty; }
+  .profile h1 { font-size: clamp(36px, 7vw, 60px); }
+  .profile-summary nav { margin-top: 1em; }
+}
+
+@media (max-height: 620px) {
+  .profile-summary { position: static; }
+}
+
+@media (max-width: 540px) {
+  .profile { padding-block: 2.2em; gap: 2em; }
+  .profile nav, .profile footer { font-size: 13px; column-gap: 1em; }
+}

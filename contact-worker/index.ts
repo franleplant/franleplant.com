@@ -15,7 +15,7 @@ interface Env {
   };
 }
 
-const origins = new Set([brand.url, "https://www.franleplant.com"]);
+const origins = new Set([brand.url, "https://franleplant.com"]);
 const maxBytes = 40 * 1024;
 
 function parseMessage(value: unknown) {

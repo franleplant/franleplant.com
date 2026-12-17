@@ -148,10 +148,15 @@ export function Contact() {
 
   return (
     <>
-      <button
+      <a
         className="primary"
-        onClick={() => {
-          dialog.current?.showModal();
+        href="/brand-facts#contact"
+        aria-haspopup="dialog"
+        aria-controls="contact-dialog"
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !dialog.current?.showModal) return;
+          event.preventDefault();
+          dialog.current.showModal();
           setOpen(true);
         }}
       >
@@ -159,8 +164,9 @@ export function Contact() {
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
-      </button>
+      </a>
       <dialog
+        id="contact-dialog"
         className="contact"
         ref={dialog}
         aria-labelledby="contact-title"
@@ -190,7 +196,7 @@ export function Contact() {
           ) : (
             <>
               <EmailLink />
-              <form onSubmit={handleSubmit}>
+              <form aria-labelledby="contact-title" onSubmit={handleSubmit}>
                 <label>
                   Name
                   <input name="name" autoComplete="name" maxLength={100} required />

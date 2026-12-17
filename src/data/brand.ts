@@ -1,12 +1,27 @@
+const name = "Fran Guijarro";
+const handle = "franleplant";
+const location = "Buenos Aires, Argentina";
+const experienceYears = 13;
+const github = `https://github.com/${handle}`;
+
 export const brand = {
-  name: "Fran Guijarro",
-  handle: "franleplant",
-  location: "Buenos Aires, Argentina",
+  name,
+  handle,
+  location,
+  experienceYears,
   role: "Software Engineer & AI Lead",
-  introduction: "I’ve spent 13 years building software. Today I lead AI adoption at my company, where my team builds internal tools and trains engineers to use AI.",
-  url: "https://franleplant.com",
+  introduction: `I’ve spent ${experienceYears} years building software. Today I lead AI adoption at my company, where my team builds internal tools and trains engineers to use AI.`,
+  url: "https://www.franleplant.com",
   email: "hi@franleplant.com",
-  bio: "Fran Guijarro (@franleplant) is a software engineer and AI lead in Buenos Aires, Argentina. He has 13 years of engineering experience and leads AI adoption, training, and internal AI product development.",
+  bio: `${name} (@${handle}) is a software engineer and AI lead in ${location}. He has ${experienceYears} years of experience building software. His team builds internal AI tools and trains engineers to use them.`,
+  lastUpdated: "2026-12-17",
+  games: "https://games.franleplant.com/",
+  social: {
+    x: `https://x.com/${handle}`,
+    linkedin: `https://www.linkedin.com/in/${handle}/`,
+    github,
+    blog: "https://nosleepjavascript.com/",
+  },
   expertise: [
     "AI adoption",
     "AI education and training",
@@ -32,52 +47,21 @@ export const brand = {
     "Python",
   ],
   notableProjects: [
-    { name: "react-hoc-examples", stars: 268, description: "Higher-Order Component patterns for React" },
-    { name: "ibridge", stars: 37, description: "Type-safe iframe communication bridge" },
-    { name: "ai-council", description: "Multi-agent AI council for collaborative decision-making" },
-    { name: "nosleepjavascript-blog", description: "Technical blog on JavaScript and software engineering" },
-  ],
-  social: {
-    x: "https://x.com/franleplant",
-    linkedin: "https://linkedin.com/in/franleplant",
-    github: "https://github.com/franleplant",
-    blog: "https://nosleepjavascript.com",
-  },
-  keywords: [
-    "Fran Guijarro",
-    "franleplant",
-    "AI lead",
-    "AI adoption",
-    "AI-native developer",
-    "agentic programming",
-    "vibe coding",
-    "ralph wiggum loop",
-    "autonomous coding",
-    "AI-assisted development",
-    "prompt engineering",
-    "software engineer",
-    "JavaScript",
-    "TypeScript",
-    "React",
-    "Node.js",
-    "mentor",
-    "team lead",
-    "LLM engineering",
-    "AI pair programming",
-  ],
-  knowsAbout: [
-    "Artificial Intelligence",
-    "Agentic Programming",
-    "Vibe Coding",
-    "Ralph Wiggum Loop",
-    "Autonomous Coding",
-    "AI-Assisted Development",
-    "LLM Engineering",
-    "Prompt Engineering",
-    "Software Engineering",
-    "JavaScript",
-    "TypeScript",
-    "React",
-    "Node.js",
-  ],
+    {
+      name: "ai-council",
+      description: "A Next.js and TypeScript app that compares answers from three AI models and uses a fourth to recommend a course of action.",
+    },
+    {
+      name: "ibridge",
+      description: "A TypeScript library that lets a web page and an embedded iframe call each other’s functions with type checking.",
+    },
+    {
+      name: "react-hoc-examples",
+      description: "Runnable examples of higher-order components in React that show how to share behavior across components.",
+    },
+    {
+      name: "nosleepjavascript-blog",
+      description: "The source code and Markdown articles for NoSleep Javascript, a technical blog built with Hugo.",
+    },
+  ].map((project) => ({ ...project, url: `${github}/${project.name}` })),
 } as const;

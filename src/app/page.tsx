@@ -1,13 +1,9 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState } from "react";
-import { Bonsai } from "@/components/Bonsai";
 import { Contact } from "@/components/Contact";
-import { LogoIcon } from "@/components/LogoIcon";
+import { SiteFrame } from "@/components/SiteFrame";
 import { brand } from "@/data/brand";
+import { pageMetadata, ProfileSchema } from "./profile-metadata";
 
-const RocketGame = dynamic(() => import("@/components/RocketGame").then((module) => module.RocketGame));
+export const metadata = pageMetadata("home");
 
 function TwitterIcon() {
   return (
@@ -33,204 +29,57 @@ function GitHubIcon() {
   );
 }
 
-function Arrow() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M3 13 13 3M3.5 3H13v9.5" />
-    </svg>
-  );
-}
-
-function LocalTime() {
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const clock = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "America/Argentina/Buenos_Aires",
-      timeStyle: "medium",
-    });
-    const tick = () => setTime(clock.format(new Date()));
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  return (
-    <div className="location">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" />
-        <ellipse cx="12" cy="12" rx="4.5" ry="10" />
-        <path d="M2 12h20" />
-      </svg>
-      {brand.location}
-      <time aria-label="Local time in Buenos Aires">{time}</time>
-    </div>
-  );
-}
-
 export default function Home() {
-  const [light, setLight] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const exitGame = useCallback(() => setPlaying(false), []);
   const [firstName, lastName] = brand.name.split(" ");
 
-  useEffect(() => {
-    try {
-      setLight(localStorage.getItem("theme") === "light");
-    } catch {
-      // The browser may block site storage.
-    }
-  }, []);
-
-  function switchTheme() {
-    setLight(!light);
-    try {
-      localStorage.setItem("theme", light ? "dark" : "light");
-    } catch {
-      // The switch still works for this visit.
-    }
-  }
-
   return (
-    <div className="home" data-theme={light ? "light" : "dark"}>
-      <div className="frame" inert={playing}>
-        <header className="header">
-          <button
-            className="wordmark"
-            title="Play Asteroids"
-            aria-label="franleplant — Play Asteroids"
-            onClick={() => setPlaying(true)}
-          >
-            <LogoIcon />
-            {brand.handle}
-          </button>
-          <nav aria-label="More from franleplant">
-            <a href={brand.social.blog} target="_blank" rel="noopener noreferrer">
-              Writing <Arrow />
-            </a>
-            <a href="https://games.franleplant.com/" target="_blank" rel="noopener noreferrer">
-              Games <Arrow />
-            </a>
-            <button
-              className="theme-toggle"
-              aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
-              onClick={switchTheme}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {light ? (
-                  <path d="M21 13A9.3 9.3 0 0 1 11 3a9.2 9.2 0 1 0 10 10Z" />
-                ) : (
-                  <>
-                    <circle cx="12" cy="12" r="4.5" />
-                    <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.23 4.23l1.41 1.41m12.72 12.72 1.41 1.41m0-15.54-1.41 1.41M5.64 18.36l-1.41 1.41" />
-                  </>
-                )}
-              </svg>
-            </button>
-          </nav>
-        </header>
-
-        <main className="hero">
-          <div className="intro">
-            <p className="role">
-              <svg viewBox="0 0 22 18" aria-hidden="true">
-                <path d="m2 3 6 6-6 6M11 15h9" />
-              </svg>
-              {brand.role}
-            </p>
-            <h1>
-              {firstName}{" "}
-              <span>
-                {lastName}
-                <span className="period">.</span>
-              </span>
-            </h1>
-            <p className="bio">{brand.introduction}</p>
-            <div className="actions">
-              <Contact />
-              <div className="socials">
-                <a
-                  href={brand.social.github}
-                  aria-label="GitHub"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <GitHubIcon />
-                </a>
-                <a
-                  href={brand.social.linkedin}
-                  aria-label="LinkedIn"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <LinkedInIcon />
-                </a>
-                <a
-                  href={brand.social.x}
-                  aria-label="X (Twitter)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <TwitterIcon />
-                </a>
-              </div>
-            </div>
-          </div>
-          <Bonsai light={light} />
-        </main>
-
-        <footer className="footer">
-          <LocalTime />
+    <SiteFrame home>
+      <ProfileSchema page="home" />
+      <div className="intro">
+        <p className="role">
+          <svg viewBox="0 0 22 18" aria-hidden="true">
+            <path d="m2 3 6 6-6 6M11 15h9" />
+          </svg>
+          {brand.role}
+        </p>
+        <h1>
+          {firstName}{" "}
           <span>
-            © {new Date().getFullYear()} {brand.handle}
+            {lastName}
+            <span className="period">.</span>
           </span>
-        </footer>
+        </h1>
+        <p className="bio">{brand.introduction}</p>
+        <div className="actions">
+          <Contact />
+          <nav className="socials" aria-label="Social profiles">
+            <a
+              href={brand.social.github}
+              aria-label="GitHub"
+              target="_blank"
+              rel="me noopener noreferrer"
+            >
+              <GitHubIcon />
+            </a>
+            <a
+              href={brand.social.linkedin}
+              aria-label="LinkedIn"
+              target="_blank"
+              rel="me noopener noreferrer"
+            >
+              <LinkedInIcon />
+            </a>
+            <a
+              href={brand.social.x}
+              aria-label="X (Twitter)"
+              target="_blank"
+              rel="me noopener noreferrer"
+            >
+              <TwitterIcon />
+            </a>
+          </nav>
+        </div>
       </div>
-      {playing && (
-        <RocketGame onExit={exitGame} startX={window.innerWidth / 2} startY={window.innerHeight / 2} />
-      )}
-
-      {/* JSON-LD: Person */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Person",
-            name: brand.name,
-            alternateName: brand.handle,
-            url: brand.url,
-            jobTitle: brand.role,
-            description: brand.bio,
-            email: brand.email,
-            image: `${brand.url}/og-image.png`,
-            knowsAbout: brand.knowsAbout,
-            hasOccupation: {
-              "@type": "Occupation",
-              name: brand.role,
-              skills: brand.expertise.join(", "),
-            },
-            sameAs: [brand.social.x, brand.social.linkedin, brand.social.github, brand.social.blog],
-          }),
-        }}
-      />
-      {/* JSON-LD: WebSite */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: brand.name,
-            alternateName: brand.handle,
-            url: brand.url,
-            description: brand.bio,
-            author: {
-              "@type": "Person",
-              name: brand.name,
-            },
-          }),
-        }}
-      />
-    </div>
+    </SiteFrame>
   );
 }

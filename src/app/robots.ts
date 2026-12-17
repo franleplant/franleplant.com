@@ -1,18 +1,16 @@
 import type { MetadataRoute } from "next";
+import { brand } from "@/data/brand";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      { userAgent: "*", allow: "/" },
-      { userAgent: "GPTBot", allow: "/" },
-      { userAgent: "ChatGPT-User", allow: "/" },
-      { userAgent: "anthropic-ai", allow: "/" },
-      { userAgent: "ClaudeBot", allow: "/" },
-      { userAgent: "PerplexityBot", allow: "/" },
-      { userAgent: "Google-Extended", allow: "/" },
-      { userAgent: "Bytespider", allow: "/" },
-      { userAgent: "CCBot", allow: "/" },
-    ],
-    sitemap: "https://franleplant.com/sitemap.xml",
+    rules: {
+      userAgent: [
+        "*", "OAI-SearchBot", "ChatGPT-User", "GPTBot",
+        "Claude-SearchBot", "Claude-User", "ClaudeBot", "anthropic-ai",
+        "PerplexityBot", "Perplexity-User", "Google-Extended", "Bytespider", "CCBot",
+      ],
+      allow: "/",
+    },
+    sitemap: `${brand.url}/sitemap.xml`,
   };
 }

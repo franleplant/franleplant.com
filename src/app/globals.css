@@ -49,6 +49,19 @@ button { cursor: pointer; }
   outline-offset: 5px;
 }
 
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  background: var(--paper);
+  color: var(--accent);
+  padding: 12px;
+}
+
+.skip-link:not(:focus) { transform: translateY(-150%); }
+.header [aria-current="page"] { color: var(--accent); }
+.home main:focus { outline: none; }
+
 .home svg:not([fill]) {
   fill: none;
   stroke: currentColor;
@@ -100,12 +113,12 @@ button { cursor: pointer; }
   letter-spacing: -0.015em;
 }
 
-.header a {
+.header nav a {
   min-height: 44px;
   gap: 7px;
 }
 
-.header a svg {
+.header nav a svg {
   width: 13px;
   color: var(--quiet);
 }
@@ -368,7 +381,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .home a, .home button, .home svg { transition: color 180ms, transform 180ms, filter 180ms; }
   .primary:hover svg { transform: translateX(3px); }
-  .header a:hover svg { color: currentColor; transform: translate(1px, -1px); }
+  .header nav a:hover svg { color: currentColor; transform: translate(1px, -1px); }
   .wordmark:hover svg { transform: translateY(-3px) rotate(-8deg); }
 }
 
@@ -403,8 +416,8 @@ body:has(dialog[open]) { overflow: hidden; }
 
 @media (max-width: 540px) {
   .header nav { gap: 14px; font-size: 13px; }
-  .header a { gap: 4px; }
-  .header a svg { width: 10px; }
+  .header nav a { gap: 4px; }
+  .header nav a svg { width: 10px; }
   .header .theme-toggle { margin: 0 -10px 0 -8px; width: 38px; }
   .theme-toggle svg { width: 18px; }
   .wordmark { font-size: 16px; gap: 6px; }
@@ -425,9 +438,14 @@ body:has(dialog[open]) { overflow: hidden; }
   .footer > span { display: none; }
 }
 
-@media (max-width: 370px) {
-  .header a svg { display: none; }
+@media (max-width: 420px) {
+  .header nav a svg { display: none; }
   .header nav { gap: 12px; }
+}
+
+@media (max-width: 370px) {
+  .header nav { gap: 10px; font-size: 12px; }
+  .wordmark { font-size: 14px; }
   .actions { gap: 10px; }
   .primary { padding-inline: 14px; }
 }
@@ -437,4 +455,12 @@ body:has(dialog[open]) { overflow: hidden; }
   .hero { padding-block: 14px 8px; gap: 8px; }
   .actions { margin-top: 18px; }
   .footer { padding-block: 12px; }
+}
+
+@media (scripting: none) {
+  .bonsai, .header .theme-toggle, .location time { display: none; }
+  .hero { display: flex; justify-content: center; }
+  .hero .intro { text-align: center; }
+  .hero .role, .hero .actions { justify-content: center; }
+  .hero .bio { margin-inline: auto; }
 }

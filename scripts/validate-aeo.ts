@@ -7,10 +7,11 @@
  * Usage:
  *   npm run validate                                        # full run against localhost:4173
  *   npm run validate -- --skip-llm                          # infra only, no API key needed
- *   npm run validate -- --base-url https://franleplant.com  # against production
+ *   npm run validate -- --base-url https://www.franleplant.com  # against production
  */
 
 import OpenAI from "openai";
+import { benchmark } from "./benchmark";
 import { brand } from "../src/data/brand.js";
 
 // ── CLI Flags ──────────────────────────────────────────────
@@ -67,16 +68,6 @@ function check(
 
 // ── Helpers ────────────────────────────────────────────────
 
-async function fetchText(path: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${BASE_URL}${path}`);
-    if (!res.ok) return null;
-    return await res.text();
-  } catch {
-    return null;
-  }
-}
-
 function normalize(s: string): string {
   return s.toLowerCase().trim();
 }
@@ -84,174 +75,13 @@ function normalize(s: string): string {
 function fuzzyMatch(actual: string, expected: string): boolean {
   const a = normalize(actual);
   const e = normalize(expected);
-  return a === e || a.includes(e) || e.includes(a);
+  return !!a && !!e && a.includes(e);
 }
 
 function matchCount(actual: string[], expected: readonly string[]): number {
   return expected.filter((e) =>
     actual.some((a) => fuzzyMatch(a, e))
   ).length;
-}
-
-// ── Phase 1: Infrastructure Checks ────────────────────────
-
-async function checkRobotsTxt() {
-  const body = await fetchText("/robots.txt");
-  if (!body) {
-    check("robots.txt exists", false, "Could not fetch /robots.txt");
-    return;
-  }
-  check("robots.txt exists", true, "");
-
-  const aiCrawlers = ["GPTBot", "ClaudeBot", "PerplexityBot", "anthropic-ai"];
-  const missing = aiCrawlers.filter((c) => !body.includes(c));
-  check(
-    "robots.txt has AI crawler rules",
-    missing.length === 0,
-    missing.length > 0 ? `Missing crawlers: ${missing.join(", ")}` : ""
-  );
-
-  check(
-    "robots.txt links to sitemap",
-    body.toLowerCase().includes("sitemap"),
-    "No sitemap reference found"
-  );
-}
-
-async function checkSitemapXml() {
-  const body = await fetchText("/sitemap.xml");
-  if (!body) {
-    check("sitemap.xml exists", false, "Could not fetch /sitemap.xml");
-    return;
-  }
-  check("sitemap.xml exists", true, "");
-
-  const expectedUrls = [
-    "https://franleplant.com",
-    "https://franleplant.com/brand-facts",
-  ];
-  const missing = expectedUrls.filter((u) => !body.includes(u));
-  check(
-    "sitemap.xml lists expected URLs",
-    missing.length === 0,
-    missing.length > 0 ? `Missing URLs: ${missing.join(", ")}` : ""
-  );
-}
-
-async function checkBrandFactsJson() {
-  const body = await fetchText("/.well-known/brand-facts.json");
-  if (!body) {
-    check(
-      ".well-known/brand-facts.json exists",
-      false,
-      "Could not fetch /.well-known/brand-facts.json"
-    );
-    return;
-  }
-
-  let data: Record<string, unknown>;
-  try {
-    data = JSON.parse(body);
-    check(".well-known/brand-facts.json is valid JSON", true, "");
-  } catch {
-    check(
-      ".well-known/brand-facts.json is valid JSON",
-      false,
-      "Invalid JSON response"
-    );
-    return;
-  }
-
-  const requiredFields = [
-    "name",
-    "url",
-    "jobTitle",
-    "description",
-    "expertise",
-    "technologies",
-    "social",
-  ];
-  const missing = requiredFields.filter((f) => !(f in data));
-  check(
-    ".well-known/brand-facts.json has required fields",
-    missing.length === 0,
-    missing.length > 0 ? `Missing fields: ${missing.join(", ")}` : ""
-  );
-}
-
-async function checkBrandFactsPage() {
-  const body = await fetchText("/brand-facts");
-  if (!body) {
-    check("/brand-facts page returns 200", false, "Could not fetch /brand-facts");
-    return;
-  }
-  check("/brand-facts page returns 200", true, "");
-
-  check(
-    "/brand-facts has JSON-LD",
-    body.includes("application/ld+json"),
-    "No application/ld+json script found"
-  );
-
-  check(
-    "/brand-facts has FAQPage schema",
-    body.includes("FAQPage"),
-    "No FAQPage schema found"
-  );
-
-  check(
-    "/brand-facts has ProfilePage schema",
-    body.includes("ProfilePage"),
-    "No ProfilePage schema found"
-  );
-}
-
-async function checkHomePage() {
-  const body = await fetchText("/");
-  if (!body) {
-    check("Home page returns 200", false, "Could not fetch /");
-    return;
-  }
-  check("Home page returns 200", true, "");
-
-  const metaChecks: [string, string][] = [
-    ["description", 'name="description"'],
-    ["og:title", 'property="og:title"'],
-    ["og:description", 'property="og:description"'],
-    ["og:image", 'property="og:image"'],
-    ["twitter:card", 'name="twitter:card"'],
-  ];
-
-  for (const [name, pattern] of metaChecks) {
-    check(
-      `Home page has ${name} meta tag`,
-      body.includes(pattern),
-      `Missing ${pattern} in HTML`
-    );
-  }
-
-  const jsonLdMatches = body.match(
-    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g
-  );
-  check(
-    "Home page has JSON-LD blocks",
-    jsonLdMatches !== null && jsonLdMatches.length >= 2,
-    `Found ${jsonLdMatches?.length ?? 0} JSON-LD blocks, expected >= 2`
-  );
-
-  if (jsonLdMatches) {
-    for (let i = 0; i < jsonLdMatches.length; i++) {
-      const content = jsonLdMatches[i]
-        .replace(/<script type="application\/ld\+json">/, "")
-        .replace(/<\/script>/, "");
-      try {
-        JSON.parse(content);
-        check(`Home page JSON-LD block ${i + 1} is valid`, true, "");
-      } catch (e) {
-        check(`Home page JSON-LD block ${i + 1} is valid`, false, `Invalid JSON: ${e}`);
-      }
-    }
-  }
 }
 
 // ── Phase 2: Content Extraction Test ──────────────────────
@@ -272,7 +102,7 @@ async function runContentExtraction(
   modelLabel: string,
   siteContent: string
 ) {
-  const prompt = `You are given HTML content and JSON data from a personal website. Extract the following brand facts as JSON (no markdown fences, just raw JSON):
+  const prompt = `You are given the Markdown profile from a personal website. Extract the following brand facts as JSON (no markdown fences, just raw JSON):
 
 {
   "name": "full name of the person",
@@ -436,13 +266,9 @@ async function main() {
   // Phase 1
   console.log("  Infrastructure Checks");
   console.log("  " + "─".repeat(44));
-  await checkRobotsTxt();
-  await checkSitemapXml();
-  await checkBrandFactsJson();
-  await checkBrandFactsPage();
-  await checkHomePage();
+  const siteContent = await benchmark(BASE_URL, check);
 
-  if (!SKIP_LLM) {
+  if (!SKIP_LLM && siteContent) {
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
       console.log(
@@ -455,23 +281,6 @@ async function main() {
         apiKey,
       });
 
-      // Fetch site content for extraction
-      const [homeHtml, brandFactsHtml, brandFactsJson] = await Promise.all([
-        fetchText("/"),
-        fetchText("/brand-facts"),
-        fetchText("/.well-known/brand-facts.json"),
-      ]);
-
-      const siteContent = [
-        homeHtml ? `--- HOME PAGE HTML ---\n${homeHtml}` : "",
-        brandFactsHtml ? `--- BRAND FACTS PAGE HTML ---\n${brandFactsHtml}` : "",
-        brandFactsJson
-          ? `--- BRAND FACTS JSON ---\n${brandFactsJson}`
-          : "",
-      ]
-        .filter(Boolean)
-        .join("\n\n");
-
       // Phase 2: Content Extraction (parallel across models)
       const extractionResults = await Promise.allSettled(
         MODELS.map(async (model) => {
@@ -481,13 +290,11 @@ async function main() {
         })
       );
 
-      for (const result of extractionResults) {
+      extractionResults.forEach((result, i) => {
         if (result.status === "rejected") {
-          console.log(
-            `  \x1b[31m FAIL \x1b[0m Model error: ${result.reason}`
-          );
+          check(`[${MODELS[i].label}] Extraction request`, false, String(result.reason), "extraction");
         }
-      }
+      });
 
       // Phase 3: Blind Recall (parallel across models)
       console.log(`\n  Blind Recall (Baseline)`);
@@ -523,7 +330,7 @@ async function main() {
   const baseTotal = baseline.length;
 
   console.log(
-    `  Infrastructure + Extraction: ${infraPassed}/${infraTotal} passed` +
+    `  ${results.some(r => r.kind === "extraction") ? "Infrastructure + Extraction" : "Infrastructure"}: ${infraPassed}/${infraTotal} passed` +
       (infraFailed > 0
         ? ` \x1b[31m(${infraFailed} failed)\x1b[0m`
         : " \x1b[32m(all green)\x1b[0m")
