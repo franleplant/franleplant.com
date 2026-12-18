@@ -3,7 +3,7 @@ import { brand } from "@/data/brand";
 import { articles, jsonPath, profiles, questions } from "@/data/profile";
 import { SiteFrame } from "@/components/SiteFrame";
 import { pageMetadata, ProfileSchema } from "../profile-metadata";
-import "./profile.css";
+import "../profile.css";
 
 export const metadata = pageMetadata("about");
 
@@ -75,7 +75,7 @@ export default function BrandFacts() {
 
         <section id="contact" aria-labelledby="contact-heading">
           <h2 id="contact-heading">Contact {brand.name}</h2>
-          <p>Reach Fran by email at <a href={`mailto:${brand.email}`}>{brand.email}</a>.</p>
+          <p>To discuss <Link href="/ai-consulting">AI consulting or training</Link>, email Fran at <a href={`mailto:${brand.email}`}>{brand.email}</a>.</p>
           <nav aria-label="Social profiles">
             {profiles.map(({ name, url }) => <a key={url} href={url} rel="me">{name}</a>)}
           </nav>

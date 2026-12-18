@@ -1,4 +1,5 @@
 import { brand } from "@/data/brand";
+import { consulting } from "@/data/consulting";
 import { facts, jsonPath, profiles, profileUrl } from "@/data/profile";
 
 export function textResponse(text: string, canonical?: string) {
@@ -17,6 +18,19 @@ export function linkList(items: readonly { name: string; url: string; descriptio
     `- [${name}](${url})${description ? ` — ${description}` : ""}`
   ).join("\n");
 }
+
+export function questionList(items: { question: string; answer: string; url: string; source?: { name: string; url: string } }[]) {
+  return items.map(({ question, answer, url, source }) =>
+    `### [${question}](${url})\n\n${answer}${source ? ` [${source.name}](${source.url})` : ""}`
+  ).join("\n\n");
+}
+
+export const serviceLinks = `## Hire ${brand.name}
+
+- [${consulting.title}](${consulting.url})
+- [Consulting details (Markdown)](${consulting.markdown}) — Examples and answers to common questions
+${linkList(consulting.services.map(({ name, url }) => ({ name, url })))}
+- [Discuss a project](${consulting.contact}) — ${brand.email}`;
 
 export const contact = `## Contact
 

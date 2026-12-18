@@ -116,6 +116,7 @@ button { cursor: pointer; }
 .header nav a {
   min-height: 44px;
   gap: 7px;
+  white-space: nowrap;
 }
 
 .header nav a svg {
@@ -190,6 +191,7 @@ button { cursor: pointer; }
 
 .primary {
   justify-content: center;
+  white-space: nowrap;
   gap: 22px;
   background: var(--accent);
   color: var(--paper);
@@ -392,6 +394,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .bonsai { width: min(109%, max(380px, 96svh - 124px)); left: 2%; }
   .bonsai::before, .bonsai::after { right: -4%; }
   .bio { width: 100%; }
+  .actions { gap: 18px; }
+  .socials { gap: 5px; }
 }
 
 @media (max-width: 800px) {
@@ -414,7 +418,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .footer { font-size: 11px; }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 620px) {
   .header nav { gap: 14px; font-size: 13px; }
   .header nav a { gap: 4px; }
   .header nav a svg { width: 10px; }
@@ -422,10 +426,14 @@ body:has(dialog[open]) { overflow: hidden; }
   .theme-toggle svg { width: 18px; }
   .wordmark { font-size: 16px; gap: 6px; }
   .wordmark svg { width: 23px; }
+}
+
+@media (max-width: 540px) {
+  .wordmark span { display: none; }
+  .wordmark { min-width: 34px; }
   .role { font-size: 12px; gap: 8px; }
   .intro h1 { font-size: 14.8vw; }
   .bio { font-size: 15px; line-height: 1.55; }
-  .actions { gap: 18px; }
   .primary { padding-inline: 17px; font-size: 15px; gap: 12px; }
   .socials { gap: 2px; }
   .socials svg { width: 19px; }
@@ -445,9 +453,13 @@ body:has(dialog[open]) { overflow: hidden; }
 
 @media (max-width: 370px) {
   .header nav { gap: 10px; font-size: 12px; }
-  .wordmark { font-size: 14px; }
   .actions { gap: 10px; }
+  .socials a { width: 36px; }
   .primary { padding-inline: 14px; }
+}
+
+@media (max-width: 340px) {
+  .header nav { gap: 7px; }
 }
 
 @media (max-width: 800px) and (max-height: 760px) {

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Bonsai } from "@/components/Bonsai";
 import { LogoIcon } from "@/components/LogoIcon";
@@ -43,7 +44,9 @@ function LocalTime() {
   );
 }
 
-export function SiteFrame({ home = false, children }: { home?: boolean; children: React.ReactNode }) {
+export function SiteFrame({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const home = pathname === "/";
   const [light, setLight] = useState(false);
   const [playing, setPlaying] = useState(false);
   const exitGame = useCallback(() => setPlaying(false), []);
@@ -78,16 +81,17 @@ export function SiteFrame({ home = false, children }: { home?: boolean; children
               onClick={() => setPlaying(true)}
             >
               <LogoIcon />
-              {brand.handle}
+              <span>{brand.handle}</span>
             </button>
           ) : (
             <Link className="wordmark" href="/" aria-label="franleplant home">
               <LogoIcon />
-              {brand.handle}
+              <span>{brand.handle}</span>
             </Link>
           )}
           <nav aria-label="Main">
-            <Link href="/brand-facts" aria-current={home ? undefined : "page"}>About</Link>
+            <Link href="/ai-consulting" aria-current={pathname === "/ai-consulting" ? "page" : undefined}>AI consulting</Link>
+            <Link href="/brand-facts" aria-current={pathname === "/brand-facts" ? "page" : undefined}>About</Link>
             <a href={brand.social.blog} aria-label="Writing on NoSleep Javascript" target="_blank" rel="noopener noreferrer">
               Writing <Arrow />
             </a>

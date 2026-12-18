@@ -1,6 +1,6 @@
 import { brand } from "@/data/brand";
 import { facts } from "@/data/profile";
-import { contact, resources, sources, textResponse } from "../markdown";
+import { contact, resources, serviceLinks, sources, textResponse } from "../markdown";
 
 export const dynamic = "force-static";
 
@@ -10,6 +10,8 @@ export function GET() {
 > ${brand.role} in ${brand.location}
 
 ${brand.introduction}
+
+${serviceLinks}
 
 ## Explore
 

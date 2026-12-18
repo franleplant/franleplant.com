@@ -65,7 +65,7 @@ function EmailLink() {
   );
 }
 
-export function Contact() {
+export function Contact({ label = "Get in touch", prompt }: { label?: string; prompt?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const challenge = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -160,7 +160,7 @@ export function Contact() {
           setOpen(true);
         }}
       >
-        Get in touch
+        {label}
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 12h16m-7-7 7 7-7 7" />
         </svg>
@@ -207,7 +207,7 @@ export function Contact() {
                 </label>
                 <label>
                   Message
-                  <textarea name="message" rows={4} maxLength={5000} required />
+                  <textarea name="message" rows={4} placeholder={prompt} maxLength={5000} required />
                 </label>
                 <div className="contact-challenge" ref={challenge} />
                 {error && <p role="alert">{error}</p>}

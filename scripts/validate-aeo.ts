@@ -13,6 +13,7 @@
 import OpenAI from "openai";
 import { benchmark } from "./benchmark";
 import { brand } from "../src/data/brand.js";
+import { consulting } from "../src/data/consulting.js";
 
 // ── CLI Flags ──────────────────────────────────────────────
 
@@ -91,6 +92,8 @@ interface ExtractedFacts {
   handle?: string;
   role?: string;
   location?: string;
+  services?: string[];
+  email?: string;
   expertise?: string[];
   technologies?: string[];
   social?: string[];
@@ -109,6 +112,8 @@ async function runContentExtraction(
   "handle": "their online handle/username",
   "role": "their job title or role",
   "location": "where they are based",
+  "services": ["exact names of the services visitors can hire this person for"],
+  "email": "email address for hiring inquiries",
   "expertise": ["list", "of", "expertise", "areas"],
   "technologies": ["list", "of", "technologies"],
   "social": ["list", "of", "social", "media", "URLs"]
@@ -167,6 +172,21 @@ ${siteContent}`;
     `[${modelLabel}] Location extracted correctly`,
     fuzzyMatch(facts.location ?? "", brand.location),
     `Got: "${facts.location}"`,
+    "extraction"
+  );
+
+  const services = consulting.services.map(service => service.name);
+  const matched = matchCount(facts.services ?? [], services);
+  check(
+    `[${modelLabel}] Consulting services (${matched}/${services.length})`,
+    matched === services.length,
+    `Got: ${JSON.stringify(facts.services)}`,
+    "extraction"
+  );
+  check(
+    `[${modelLabel}] Hiring email extracted correctly`,
+    normalize(facts.email ?? "") === brand.email,
+    `Got: "${facts.email}"`,
     "extraction"
   );
 

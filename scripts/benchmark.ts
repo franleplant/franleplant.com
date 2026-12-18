@@ -2,17 +2,20 @@
 import { parse } from "node-html-parser";
 import { isDeepStrictEqual } from "node:util";
 import { brand } from "../src/data/brand";
-import { articles, facts, jsonPath, profileUrl, questions } from "../src/data/profile";
+import { consulting, consultingUrl } from "../src/data/consulting";
+import { articles, facts, jsonPath, profileUrl } from "../src/data/profile";
 
 type Check = (name: string, passed: boolean, details: string) => void;
 
 const resources = {
   "/": "text/html",
+  "/ai-consulting": "text/html",
   "/brand-facts": "text/html",
   "/robots.txt": "text/plain",
   "/sitemap.xml": "application/xml",
   "/llms.txt": "text/plain",
   "/index.md": "text/markdown",
+  "/ai-consulting.md": "text/markdown",
   "/brand-facts.md": "text/markdown",
   [jsonPath]: "application/json",
 };
@@ -26,6 +29,11 @@ export async function benchmark(base: string, check: Check) {
       const body = await response.text();
       const valid = response.status === 200 && mime === type && !!body.trim();
       check(`${path} serves ${type}`, valid, `HTTP ${response.status}, received ${mime}`);
+      if (type === "text/markdown") {
+        const canonical = path === "/index.md" ? brand.url : brand.url + path.slice(0, -3);
+        check(`${path} points back to the canonical HTML`,
+          !!response.headers.get("link")?.includes(`<${canonical}>; rel="canonical"`), canonical);
+      }
       if (valid) bodies.set(path, body);
     } catch (error) {
       check(`Fetch ${path}`, false, String(error));
@@ -39,14 +47,16 @@ export async function benchmark(base: string, check: Check) {
     "Expected public pages to be allowed");
   check("Robots points at the canonical sitemap", robots.includes(`Sitemap: ${brand.url}/sitemap.xml`), "Wrong sitemap URL");
   const urls = parse(read("/sitemap.xml")).querySelectorAll("loc").map((node) => node.text);
-  check("Sitemap lists both canonical pages", [brand.url, profileUrl].every(url => urls.includes(url)), urls.join(", "));
+  check("Sitemap lists all canonical pages", [brand.url, consultingUrl, profileUrl].every(url => urls.includes(url)), urls.join(", "));
 
   const pages = new Map([
     ["/", parse(read("/"))],
+    ["/ai-consulting", parse(read("/ai-consulting"))],
     ["/brand-facts", parse(read("/brand-facts"))],
   ]);
   const home = pages.get("/")!;
   const about = pages.get("/brand-facts")!;
+  const hire = pages.get("/ai-consulting")!;
   const links = new Set<string>();
   const broken = new Set<string>();
   function recordLink(link: string, source: string) {
@@ -58,11 +68,12 @@ export async function benchmark(base: string, check: Check) {
   }
 
   for (const [path, doc] of pages) {
-    const url = path === "/" ? brand.url : profileUrl;
-    const markdown = path === "/" ? "/index.md" : "/brand-facts.md";
+    const url = path === "/" ? brand.url : brand.url + path;
+    const markdown = path === "/" ? "/index.md" : path + ".md";
     const href = (selector: string) => doc.querySelector(selector)?.getAttribute("href");
     const meta = (key: string) => doc.querySelector(`meta[name="${key}"], meta[property="${key}"]`)?.getAttribute("content");
     check(`${path} canonical and social URLs agree`, href('link[rel="canonical"]') === url && meta("og:url") === url, url);
+    check(`${path} is indexable`, !/noindex|nofollow|nosnippet|none/i.test(meta("robots") ?? ""), meta("robots") ?? "");
     check(`${path} has matching preview metadata`, !!meta("description") && !!meta("og:image") &&
       !!meta("twitter:card") && meta("og:title") === doc.querySelector("title")?.text &&
       meta("og:description") === meta("description"), "Check title, description, Open Graph and Twitter tags");
@@ -74,8 +85,9 @@ export async function benchmark(base: string, check: Check) {
     const scripts = doc.querySelectorAll('script[type="application/ld+json"]');
     doc.querySelectorAll("script,style,dialog,[hidden]").forEach(node => node.remove());
     const headings = doc.querySelectorAll("main h1");
-    check(`${path} has one visible main heading naming ${brand.name}`,
-      headings.length === 1 && headings[0].text.includes(brand.name), "Missing or duplicate heading");
+    const heading = doc === hire ? consulting.title : brand.name;
+    check(`${path} has one visible main heading naming ${heading}`,
+      headings.length === 1 && headings[0].text.includes(heading), "Missing or duplicate heading");
     doc.querySelectorAll("a[href]").forEach(a => recordLink(a.getAttribute("href")!, url));
 
     try {
@@ -84,21 +96,29 @@ export async function benchmark(base: string, check: Check) {
         return data["@graph"] ?? [data];
       });
       const site = graph.find(node => node["@type"] === "WebSite");
-      const page = graph.find(node => node["@type"] === "ProfilePage");
-      const person = page?.mainEntity;
-      check(`${path} connects WebSite and ProfilePage to the same Person`,
+      const page = graph.find(node => node["@type"] === (doc === hire ? "WebPage" : "ProfilePage"));
+      const person = doc === hire ? page?.author : page?.mainEntity;
+      check(`${path} connects WebSite and page to the same Person`,
         site?.url === brand.url && page?.url === url && page.isPartOf?.["@id"] === site["@id"] &&
         person?.["@type"] === "Person" && person.name === brand.name && person.email === brand.email &&
         person["@id"] === `${brand.url}/#person` && site.author?.["@id"] === person["@id"],
         "Missing or inconsistent entity IDs or fields");
-      if (doc === about) {
+      check(`${path} identifies Fran as the provider of each service`, consulting.services.every(({ url, name, description }) => {
+        const service = graph.find(node => node["@type"] === "Service" && node["@id"] === url);
+        return service?.name === name && service.description === description && service.url === url &&
+          service.provider?.["@id"] === person?.["@id"] &&
+          person?.makesOffer?.some((offer: { itemOffered?: { "@id": string } }) => offer.itemOffered?.["@id"] === url);
+      }), "Check Service, Person and Offer links");
+      if (doc !== home) {
+        const questions = doc === hire ? consulting.questions : facts.questions;
         const faq = page?.hasPart;
-        check("FAQPage matches the visible questions and answers", faq?.["@type"] === "FAQPage" &&
-          faq.mainEntity?.length === questions.length && questions.every(({ id, question, answer }, i) => {
+        check(`${path} FAQ matches the visible questions, answers and Markdown`, faq?.["@type"] === "FAQPage" &&
+          faq.mainEntity?.length === questions.length && questions.every(({ url, question, answer }, i) => {
             const node = faq.mainEntity[i];
-            return node["@id"] === `${profileUrl}#${id}` && node.name === question &&
-              node.acceptedAnswer?.text === answer && about.querySelector(`#${id} h3`)?.text === question &&
-              about.querySelector(`#${id} p`)?.text === answer;
+            const anchor = new URL(url).hash;
+            return node["@id"] === url && node.name === question && node.acceptedAnswer?.text === answer &&
+              doc.querySelector(`${anchor} h3`)?.text === question && doc.querySelector(`${anchor} p`)?.text === answer &&
+              read(markdown).includes(answer);
           }), "Check the HTML anchors, question text and structured data");
       }
     } catch (error) {
@@ -108,18 +128,29 @@ export async function benchmark(base: string, check: Check) {
 
   check("Home and About link to each other", !!home.querySelector('a[href="/brand-facts"]') &&
     !!about.querySelector('a[href="/"]'), "Missing navigation link");
-  check("Contact works without opening a dialog", !!home.querySelector('a[href="/brand-facts#contact"]') &&
-    !!about.querySelector(`#contact a[href="mailto:${brand.email}"]`), "Missing contact fallback");
+  check("Visitors can find consulting from Home and About", [home, about].every(doc =>
+    !!doc.querySelector('a[href="/ai-consulting"]')), "Missing consulting link");
+  check("Contact works without opening a dialog", [home, hire].every(doc =>
+    !!doc.querySelector('a[href="/brand-facts#contact"]')) && [about, hire].every(doc =>
+    !!doc.querySelector(`#contact a[href="mailto:${brand.email}"]`)), "Missing contact fallback");
   const content = read("/brand-facts.md");
   const work = [...brand.notableProjects, ...articles];
   check("Projects and articles have source links in HTML and Markdown", work.every(({ url, description }) =>
     !!about.querySelector(`a[href="${url}"]`) && content.includes(url) && content.includes(description)),
     "Missing project or article");
-  check("Full Markdown includes all answers and contact details", questions.every(q => content.includes(q.answer)) &&
-    content.includes(brand.email), "Incomplete Markdown");
+  const consultingText = read("/ai-consulting.md");
+  check("Consulting examples and project are visible in HTML and Markdown", consulting.services.every(
+    ({ id, name, description, example, url }) => hire.querySelector(`#${id} h2 a`)?.text === name &&
+      [description, example].every(text => hire.querySelector(`#${id}`)?.text.includes(text) && consultingText.includes(text)) &&
+      consultingText.includes(url)) && !!hire.querySelector(`a[href="${consulting.project.url}"]`) &&
+      consultingText.includes(consulting.project.url), "Missing service, example or project");
   const index = read("/llms.txt");
+  check("Machine-readable pages link to services and hiring details",
+    [index, read("/index.md"), content, consultingText].every(text =>
+      [consultingUrl, consulting.contact, brand.email, ...consulting.services.map(service => service.url)]
+        .every(item => text.includes(item))), "Incomplete service or contact links");
   check("llms.txt indexes the profile in all formats", index.startsWith(`# ${brand.name}`) &&
-    ["/index.md", "/brand-facts", "/brand-facts.md", jsonPath].every(path => index.includes(`(${brand.url}${path})`)),
+    ["/index.md", "/brand-facts", "/brand-facts.md", "/ai-consulting", "/ai-consulting.md", jsonPath].every(path => index.includes(`(${brand.url}${path})`)),
     "Missing profile or alternate");
 
   try {
@@ -131,7 +162,7 @@ export async function benchmark(base: string, check: Check) {
     check("Valid profile JSON", false, String(error));
   }
 
-  for (const text of [index, read("/index.md"), content]) {
+  for (const text of [index, read("/index.md"), content, consultingText]) {
     for (const match of text.matchAll(/\]\(([^)]+)\)/g)) recordLink(match[1], brand.url);
   }
   for (const link of links) {

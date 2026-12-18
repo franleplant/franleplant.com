@@ -1,11 +1,13 @@
 import { brand } from "@/data/brand";
 import { facts } from "@/data/profile";
-import { resources, sources, summary, textResponse } from "../markdown";
+import { resources, serviceLinks, sources, summary, textResponse } from "../markdown";
 
 export const dynamic = "force-static";
 
 export function GET() {
   return textResponse(`${summary}
+
+${serviceLinks}
 
 ## Profile
 

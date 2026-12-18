@@ -1,4 +1,5 @@
 import { brand } from "./brand";
+import { consulting, consultingUrl } from "./consulting";
 
 export const profileUrl = `${brand.url}/brand-facts`;
 export const jsonPath = "/.well-known/brand-facts.json";
@@ -23,6 +24,12 @@ export const profiles = [
 ];
 
 export const questions = [
+  {
+    id: "hire",
+    question: "How can I hire Fran Guijarro for AI consulting?",
+    answer: `Email ${brand.email} with a short description of your team and what you want to improve. You can hire Fran for AI adoption strategy, custom internal AI tools or hands-on AI training for engineers.`,
+    source: { name: "AI consulting services", url: consultingUrl },
+  },
   {
     id: "ai-adoption",
     question: "What does Fran do as an AI lead?",
@@ -66,10 +73,12 @@ export const facts = {
   social: brand.social,
   email: brand.email,
   lastUpdated: brand.lastUpdated,
+  consulting,
   articles,
   games: brand.games,
   links: {
     profile: profileUrl,
+    consulting: consultingUrl,
     projects: `${profileUrl}#projects`,
     writing: `${profileUrl}#writing`,
     expertise: `${profileUrl}#expertise`,

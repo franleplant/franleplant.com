@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { brand } from "@/data/brand";
+import { consulting } from "@/data/consulting";
 import { articles, facts, jsonPath, profileUrl, profiles } from "@/data/profile";
-
-type Page = "home" | "about";
 
 const pages = {
   home: {
-    title: `${brand.name} (@${brand.handle}) — ${brand.role}`,
-    description: brand.bio,
+    title: `${brand.name} — AI Adoption Consultant & Software Engineer`,
+    description: `Hire ${brand.name}, a Buenos Aires–based AI lead with ${brand.experienceYears} years in software, for AI adoption strategy, internal AI tools and hands-on developer training.`,
     url: brand.url,
     markdown: "/index.md",
+  },
+  consulting: {
+    title: `${consulting.title} — ${brand.name}`,
+    description: `Work with ${brand.name} on your AI adoption strategy, a custom internal AI tool or a hands-on workshop. See sample projects and get in touch.`,
+    url: consulting.url,
+    markdown: consulting.markdown,
   },
   about: {
     title: `About ${brand.name} — Projects, writing and contact`,
@@ -18,6 +23,8 @@ const pages = {
     markdown: "/brand-facts.md",
   },
 };
+
+type Page = keyof typeof pages;
 
 export function pageMetadata(page: Page): Metadata {
   const { title, description, url, markdown } = pages[page];
@@ -29,14 +36,13 @@ export function pageMetadata(page: Page): Metadata {
       types: { "text/markdown": markdown, "application/json": jsonPath },
     },
     openGraph: {
-      type: "profile",
-      username: brand.handle,
+      ...(page === "consulting" ? { type: "website" } : { type: "profile", username: brand.handle }),
       locale: "en_US",
       url,
       siteName: brand.name,
       title,
       description,
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: pages.home.title }],
+      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: `${brand.name} — ${brand.role}` }],
     },
     twitter: {
       card: "summary_large_image",
@@ -48,9 +54,19 @@ export function pageMetadata(page: Page): Metadata {
   };
 }
 
+const author = { "@id": `${brand.url}/#person` };
+const services = consulting.services.map(({ url, name, description }) => ({
+  "@type": "Service",
+  "@id": url,
+  url,
+  name,
+  description,
+  provider: author,
+}));
+
 const person = {
   "@type": "Person",
-  "@id": `${brand.url}/#person`,
+  ...author,
   name: brand.name,
   alternateName: brand.handle,
   url: brand.url,
@@ -60,9 +76,13 @@ const person = {
   homeLocation: { "@type": "Place", name: brand.location },
   knowsAbout: [...brand.expertise, ...brand.technologies],
   sameAs: profiles.map(({ url }) => url),
+  makesOffer: services.map(service => ({
+    "@type": "Offer",
+    url: service.url,
+    itemOffered: { "@id": service["@id"] },
+  })),
 };
 
-const author = { "@id": person["@id"] };
 const website = {
   "@type": "WebSite",
   "@id": `${brand.url}/#website`,
@@ -74,20 +94,29 @@ const website = {
 
 export function ProfileSchema({ page }: { page: Page }) {
   const { title, description, url } = pages[page];
+  const questions = page === "consulting" ? consulting.questions : facts.questions;
   const data = {
     "@context": "https://schema.org",
     "@graph": [
       website,
+      ...services,
       {
-        "@type": "ProfilePage",
-        "@id": `${url}#profile`,
+        ...(page === "consulting" ? {
+          "@type": "WebPage",
+          "@id": `${url}#page`,
+          author: person,
+          mainEntity: services.map(service => ({ "@id": service["@id"] })),
+        } : {
+          "@type": "ProfilePage",
+          "@id": `${url}#profile`,
+          mainEntity: person,
+        }),
         url,
         name: title,
         description,
         dateModified: brand.lastUpdated,
         inLanguage: "en",
         isPartOf: { "@id": website["@id"] },
-        mainEntity: person,
         ...(page === "about" && {
           mentions: [
             ...brand.notableProjects.map((project) => ({
@@ -98,10 +127,12 @@ export function ProfileSchema({ page }: { page: Page }) {
             })),
             ...articles.map((article) => ({ "@type": "BlogPosting", ...article, author })),
           ],
+        }),
+        ...(page !== "home" && {
           hasPart: {
             "@type": "FAQPage",
-            "@id": `${profileUrl}#faq`,
-            mainEntity: facts.questions.map(({ question, answer, url }) => ({
+            "@id": `${url}#faq`,
+            mainEntity: questions.map(({ question, answer, url }) => ({
               "@type": "Question",
               "@id": url,
               name: question,

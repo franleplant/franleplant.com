@@ -22,7 +22,7 @@ export function ProfileTool({ jsonPath }: { jsonPath: string }) {
     const register = async () => {
       await context.registerTool({
         name: "get_fran_profile",
-        description: "Read Fran Guijarro’s public bio, AI work, projects, articles and contact links with source URLs.",
+        description: "Read Fran Guijarro’s AI adoption consulting services, internal AI tools, training, hiring details, bio, projects and articles with source URLs.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
         annotations: { readOnlyHint: true },
         async execute(_, { signal } = {}) {

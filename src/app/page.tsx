@@ -1,6 +1,7 @@
 import { Contact } from "@/components/Contact";
 import { SiteFrame } from "@/components/SiteFrame";
 import { brand } from "@/data/brand";
+import { consulting } from "@/data/consulting";
 import { pageMetadata, ProfileSchema } from "./profile-metadata";
 
 export const metadata = pageMetadata("home");
@@ -33,7 +34,7 @@ export default function Home() {
   const [firstName, lastName] = brand.name.split(" ");
 
   return (
-    <SiteFrame home>
+    <SiteFrame>
       <ProfileSchema page="home" />
       <div className="intro">
         <p className="role">
@@ -51,7 +52,7 @@ export default function Home() {
         </h1>
         <p className="bio">{brand.introduction}</p>
         <div className="actions">
-          <Contact />
+          <Contact label="Work with me" prompt={consulting.inquiry} />
           <nav className="socials" aria-label="Social profiles">
             <a
               href={brand.social.github}
