@@ -95,6 +95,9 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
             <a href={brand.social.blog} aria-label="Writing on NoSleep Javascript" target="_blank" rel="noopener noreferrer">
               Writing <Arrow />
             </a>
+            <a href={brand.magazine} aria-label="Berreta Futura magazine" target="_blank" rel="noopener noreferrer">
+              Magazine <Arrow />
+            </a>
             <a href={brand.games} aria-label="Games at Franleplant Arcade" target="_blank" rel="noopener noreferrer">
               Games <Arrow />
             </a>

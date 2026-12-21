@@ -16,6 +16,7 @@ export const brand = {
   bio: `${name} (@${handle}) is a software engineer and AI lead in ${location} with ${experienceYears} years of experience building software. He offers consulting on AI adoption strategy, builds internal AI tools and runs hands-on training for engineering teams.`,
   lastUpdated: "2026-12-18",
   games: "https://games.franleplant.com/",
+  magazine: "https://berreta.franleplant.com/",
   social: {
     x: `https://x.com/${handle}`,
     linkedin: `https://www.linkedin.com/in/${handle}/`,
@@ -47,6 +48,10 @@ export const brand = {
     "Python",
   ],
   notableProjects: [
+    {
+      name: "berreta_futura",
+      description: "Berreta Futura: a printable A5 magazine and collectible AI model card deck on software and AI, built in Rust and Typst.",
+    },
     {
       name: "ai-council",
       description: "A Next.js and TypeScript app that compares answers from three AI models and uses a fourth to recommend a course of action.",
